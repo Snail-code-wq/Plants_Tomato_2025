@@ -1,6 +1,6 @@
 # Plants_Tomato_2025
 
-This repository contains tomato images, polygon annotations for the `locule` and `pedicel` classes, preprocessing scripts, and example images for paper presentation.
+This repository contains tomato images, polygon annotations for the `locule` and `pedicel` classes, preprocessing scripts, example images for paper presentation, and an MLLA-based segmentation model for inference.
 
 ## Repository contents
 
@@ -10,7 +10,8 @@ This repository contains tomato images, polygon annotations for the `locule` and
 |-- locule/          # Images and polygon annotations for the locule class
 |-- pedicel/         # Images and polygon annotations for the pedicel class
 |-- pre/             # Preprocessing and visualization scripts
-`-- paper_examples/  # Example images for paper presentation
+|-- paper_examples/  # Example images for paper presentation
+`-- tomato_mlla/     # Segmentation model and inference code
 ```
 
 | Directory | Description |
@@ -19,6 +20,22 @@ This repository contains tomato images, polygon annotations for the `locule` and
 | [pedicel/](pedicel/) | JPG images and corresponding JSON polygon annotations for the `pedicel` class |
 | [pre/](pre/) | Scripts for image extraction, resizing, renaming, annotation maintenance, augmentation, and visualization |
 | [paper_examples/](paper_examples/) | Example images for paper presentation |
+| [tomato_mlla/](tomato_mlla/) | MLLA-based segmentation model, configuration, weights, and inference script |
+
+## Tomato segmentation inference
+
+Use a **512 × 512 RGB image containing one isolated tomato**, with the original tomato colors retained and the background set to black. For raw photographs, first isolate the tomato and prepare the 512 × 512 image. The predictor does not perform foreground extraction. Use the prepared photograph as input, not the binary foreground mask or the JSON annotation.
+
+From the repository root, install the [inference dependencies](tomato_mlla/requirements.txt) in an environment with a compatible PyTorch and MMCV build:
+
+```bash
+python -m pip install -r tomato_mlla/requirements.txt
+python tomato_mlla/scripts/predict.py --input path/to/prepared-tomato.png --output-dir outputs/tomato_mlla --overlay
+```
+
+`--input` accepts one image or a directory of prepared images. The script uses the bundled model weights and [inference configuration](tomato_mlla/configs/inference.py) by default, and selects CUDA when available, otherwise CPU. To explicitly run on CPU, add `--device cpu`.
+
+The outputs are PNG masks in `outputs/tomato_mlla/masks/` (pixel value `0` for background and `1` for the segmented region). The optional `--overlay` flag also writes previews to `outputs/tomato_mlla/overlays/`.
 
 ## Original-image naming convention
 
